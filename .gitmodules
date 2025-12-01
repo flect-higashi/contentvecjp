@@ -1,0 +1,3 @@
+[submodule "upstream/speech-resynthesis"]
+	path = upstream/speech-resynthesis
+	url = git@github.com:flect-higashi/speech-resynthesis.git

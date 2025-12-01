@@ -1,0 +1,68 @@
+# @package _group_
+
+common:
+  fp16: true
+  log_interval: 200
+  seed: 1337
+  tensorboard_logdir: tblog
+  validate_interval_updates: 10000
+
+
+distributed_training:
+  distributed_world_size: 1
+  distributed_port: 29671
+  nprocs_per_node: 1
+
+task:
+  data: contentvecjp/input/input_100/metadata
+  label_dir: contentvecjp/input/input_100/label
+  labels: ["km"]
+  label_rate: 50
+  fine_tuning: false
+  sample_rate: 16000
+  max_tokens: 1200000 # 75 seconds of audio per batch
+  max_sample_size: 250000
+  min_sample_size: 32000
+  pad_audio: false
+  random_crop: true
+  crop: false
+  normalize: false # must be consistent with extractor
+  spk2info: contentvecjp/input/input_100/metadata/spk2info.dict
+  num_workers: 12
+
+
+criterion:
+  pred_masked_weight: 1.0
+  pred_nomask_weight: 0.0
+  loss_weights: [10,0.00001]
+  log_keys: None
+
+optimization:
+  max_update: 100000
+  lr: [0.0005]
+  clip_norm: 10.0
+  update_freq: 1
+  warmup_updates: 8000
+  adam_betas: [0.9,0.98]
+  adam_eps: 0.000001
+  weight_decay: 0.01
+
+model:
+  label_rate: 50
+  skip_masked: false
+  skip_nomask: false
+  mask_prob: 0.80
+  extractor_mode: default
+  conv_feature_layers: '[(512,10,5)] + [(512,3,2)] * 4 + [(512,2,2)] * 2'
+  final_dim: 256
+  encoder_layerdrop: 0.05
+  dropout_input: 0.1
+  dropout_features: 0.1
+  dropout: 0.1
+  attention_dropout: 0.1
+  feature_grad_mult: 0.1
+  untie_final_proj: true
+  activation_dropout: 0.0
+  encoder_layers_1: 3
+  logit_temp_ctr: 0.1
+  ctr_layers: [-6]

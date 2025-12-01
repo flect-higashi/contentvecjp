@@ -1,0 +1,6 @@
+editdistance
+konoha
+jiwer
+sudachipy
+sudachidict_core
+

@@ -1,0 +1,32 @@
+[tool.poetry]
+name = "contentvecjp"
+version = "0.1.0"
+description = "Japanese ContentVec model"
+authors = ["flect-higashi <sho.higashi@flect.co.jp>"]
+license = "MIT"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.11"
+torch = ">=2.5.1"
+torchaudio = ">=2.5.1"
+transformers = "^4.51.0"
+lightning = ">=2.5.1"
+scipy = "^1.15.2"
+soundfile = "^0.13.1"
+praat-parselmouth = "^0.4.5"
+iopath = "^0.1.10"
+tensorboard = "^2.6.2.2"
+datasets = "<4.0.0"
+librosa = "^0.11.0"
+amfm-decompy = "^1.0.12.2"
+ffmpeg = "^1.4"
+resemblyzer = "^0.1.4"
+resampy = "^0.4.3"
+noisereduce = "^3.0.3"
+silero-vad = "^6.2.0"
+speechbrain = "^1.0.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
