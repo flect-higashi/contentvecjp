@@ -206,8 +206,7 @@ upstream/pretrained_models
 cache_dir
 cache
 ReazonSpeech
-jvs
-!upstream/teacher_labels/jvs
+./jvs
 jvs_ver1
 jsut_ver1.1
 jsut
