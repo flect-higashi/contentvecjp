@@ -48,7 +48,7 @@
     ],
     "num_embeddings": 100,
     "embedding_dim": 512,
-    "model_in_dim": 768,
+    "model_in_dim": 1536,
     "segment_size": 8960,
     "code_hop_size": 320,
     "f0": true,

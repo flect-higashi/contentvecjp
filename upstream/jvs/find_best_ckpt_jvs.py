@@ -17,6 +17,8 @@ from collections import defaultdict
 import argparse
 import json
 import pickle
+import torchaudio
+from torchaudio.compliance import kaldi
 from resemblyzer import VoiceEncoder, preprocess_wav
 
 
@@ -30,6 +32,23 @@ def load_resemblyzer_encoder():
         Pretrained voice encoder from Resemblyzer.
     """
     encoder = VoiceEncoder()
+    return encoder
+
+
+def load_xvector_encoder():
+    """
+    Load Resemblyzer voice encoder.
+
+    Returns
+    -------
+    object
+        Pretrained xvector encoder.
+    """
+    encoder = torch.hub.load(
+        "sarulab-speech/xvector_jtubespeech",
+        "xvector",
+        trust_repo=True
+    )
     return encoder
 
 
@@ -89,6 +108,34 @@ def load_mapping_table(mapping_path):
         return {}
 
     return mapping
+
+
+def extract_xvector_features(audio_path, encoder):
+    """
+    Extract speaker embedding from audio file using Resemblyzer.
+
+    Parameters
+    ----------
+    audio_path : str
+        Path to the audio file.
+    encoder : object
+        Xvector encoder.
+
+    Returns
+    -------
+    torch.Tensor or None
+        Speaker embedding or None if extraction fails.
+    """
+    try:
+        wav, sr = torchaudio.load(audio_path)
+        mfcc = kaldi.mfcc(wav, num_ceps=24, num_mel_bins=24)
+        mfcc = mfcc.unsqueeze(0)
+        xvector = encoder.vectorize(mfcc)
+        embedding = xvector.to("cpu").detach()[0]
+
+        return embedding
+    except Exception as e:
+        raise RuntimeError(f"Error processing {audio_path}: {e}")
 
 
 def extract_resemblyzer_features(audio_path, encoder):
@@ -205,7 +252,8 @@ def calculate_average_speaker_embedding(audio_files, encoder):
     embeddings = []
 
     for audio_file in audio_files:
-        embedding = extract_resemblyzer_features(audio_file, encoder)
+        # embedding = extract_resemblyzer_features(audio_file, encoder)
+        embedding = extract_xvector_features(audio_file, encoder)
         if embedding is not None:
             embeddings.append(embedding)
 
@@ -397,7 +445,8 @@ def find_best_checkpoint(base_dir, speaker_dict_path, mapping_table_path):
         (best_checkpoint, best_score, all_results)
     """
     print("Loading Resemblyzer voice encoder...")
-    encoder = load_resemblyzer_encoder()
+    # encoder = load_resemblyzer_encoder()
+    encoder = load_xvector_encoder()
     print("Voice encoder loaded successfully")
 
     print("Loading speaker embeddings dictionary...")

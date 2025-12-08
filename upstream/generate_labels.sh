@@ -105,14 +105,14 @@ echo "Process 3-b complete." | tee -a $COMPLETE_LOG
 # 4. Train F0 VQ-VAE model
 torchrun --nproc_per_node 1 speech-resynthesis/train_f0_vq.py \
     --checkpoint_path $OUTDIR_JVS/checkpoints/jvs_f0_vq \
-    --config $OUTDIR_JVS/jvs_f0_vq.json \
+    --config $OUTDIR_JVS/f0_jvs.json \
     2>&1 | tee -a $RUN_LOG_JVS || exit 1;
 echo "Process 4 complete." | tee -a $COMPLETE_LOG
 
 # 5. Train resynthesis model using HuBERT features and F0 VQ labels
 torchrun --nproc_per_node $NUM_GPU speech-resynthesis/train.py \
     --checkpoint_path $OUTDIR_JVS/checkpoints/jvs_${FEAT_TYPE} \
-    --config $OUTDIR_JVS/${FEAT_TYPE}_${NUM_CLUSTER}_lut.json \
+    --config $OUTDIR_JVS/${FEAT_TYPE}_jvs_${NUM_CLUSTER}_lut.json \
     --training_steps 460000 \
     2>&1 | tee -a $RUN_LOG_JVS || exit 1;
 echo "Process 5 complete." | tee -a $COMPLETE_LOG
@@ -141,7 +141,7 @@ python jvs/create_convert_list_jvs.py \
 echo "Process 6-b complete." | tee -a $COMPLETE_LOG
 #   c. Update path of spk2info files
 python update_config.py \
-    $OUTDIR_JVS/checkpoints/jvs_hubert/config.json \
+    $OUTDIR_JVS/checkpoints/jvs_${FEAT_TYPE}/config.json \
     $OUTDIR_JVS/converted_audio/spk2info_infer.dict \
     --output_dir $OUTDIR_JVS/converted_audio \
     2>&1 | tee -a $RUN_LOG_JVS || exit 1;
@@ -162,7 +162,7 @@ echo "Process 7 complete." | tee -a $COMPLETE_LOG
 # 8. Find the best checkpoint using the converted audio
 python jvs/find_best_ckpt_jvs.py \
     $OUTDIR_JVS/converted_audio \
-    --speaker_dict $OUTDIR_JVS/spk2info_dev.dict \
+    --speaker_dict $OUTDIR_JVS/converted_audio/spk2info_jvs_dev.dict \
     --mapping_table $OUTDIR_JVS/converted_audio/mapping_table.txt \
     --output $OUTDIR_JVS/converted_audio/best_ckpt.json \
     2>&1 | tee -a $RUN_LOG_JVS || exit 1;
@@ -399,7 +399,7 @@ for i in $(seq 0 $((NUM_CLUSTER - 1))); do
     echo "$i 1" >> pretraining/input_$NUM_CLUSTER/label/dict.km.txt
 done
 mkdir -pv pretraining/input_$NUM_CLUSTER/metadata
-cp -v $ALL_DATA/spk2info.dict pretraining/input__$NUM_CLUSTER/metadata
+cp -v $ALL_DATA/spk2info.dict pretraining/input_$NUM_CLUSTER/metadata
 sed "1s|.*|"$REAZON_ROOT"|" $ALL_DATA/converted_audio/train.tsv > pretraining/input_$NUM_CLUSTER/metadata/train.tsv
 sed "1s|.*|"$REAZON_ROOT"|" $ALL_DATA/converted_audio/valid.tsv > pretraining/input_$NUM_CLUSTER/metadata/valid.tsv
 cp -rv pretraining/input_$NUM_CLUSTER $PROJ_ROOT/contentvecjp/input/ \
