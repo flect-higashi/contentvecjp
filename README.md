@@ -24,8 +24,8 @@ Python3.11以降で必要なパッケージをインストールしてくださ�
 
 ```bash
 # リポジトリをクローン(submoduleのspeech-resynthesisもクローン)
-git clone https://github.com/flect-higashi/ContentVecJP.git --recursive
-cd ContentVecJP
+git clone https://github.com/flect-higashi/contentvecjp.git --recursive
+cd contentvecjp
 
 # Poetryで依存関係をインストール
 poetry install

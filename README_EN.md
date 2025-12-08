@@ -22,8 +22,8 @@ Please install the required packages with Python 3.11 or higher.
 
 ```bash
 # Clone the repository (including submodule, speech-resynthesis)
-git clone https://github.com/flect-higashi/ContentVecJP.git --recursive
-cd ContentVecJP
+git clone https://github.com/flect-higashi/contentvecjp.git --recursive
+cd contentvecjp
 
 # Install dependencies with Poetry
 poetry install
