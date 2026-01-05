@@ -741,33 +741,3 @@ class TransformerSentenceEncoderLayer_1(nn.Module):
 
         return x, attn
 
-
-if __name__ == "__main__":
-    # Example usage for ConvFeatureExtractionModel
-    torch.manual_seed(42)
-    # conv_layers = [(64, 3, 2), (128, 3, 2)]
-    conv_layers = eval("[(512,10,5)] + [(512,3,2)] * 4 + [(512,2,2)] * 2")
-    model = ConvFeatureExtractionModel(conv_layers)
-    x = torch.randn(10, 16000)  # Example input
-    print(x)
-    padding_mask = torch.zeros(10, 800)  # Example padding mask
-    output = model(x, padding_mask)
-    print("ConvFeatureExtractionModel output shape:", output.shape)
-    print(model)
-
-    # Example usage for TransformerSentenceEncoderLayer_1
-    from contentvecjp.configs import ContentvecConfig
-    args = ContentvecConfig()
-
-    transformer_model = TransformerEncoder_1(args)
-    print(transformer_model)
-    # Example input (batch_size, seq_len, embed_dim)
-    x = torch.randn(10, 100, 768)
-    spk_emb = torch.randn(10, 512)  # Example speaker embedding
-    # padding_mask = torch.zeros(10, 100).bool()  # Example padding mask
-    padding_mask = torch.zeros(10, 100).bool()  # Example padding mask
-    print(padding_mask.size())
-    output, layer_results = transformer_model(x, spk_emb, padding_mask)
-    print("TransformerEncoder_1 output shape:", output.shape)
-    # print(output)
-    print(output.max(), output.min())

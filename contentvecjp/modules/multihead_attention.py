@@ -410,37 +410,3 @@ class MultiheadAttention(nn.Module):
     def apply_sparse_mask(self, attn_weights, tgt_len: int, src_len: int, bsz: int):
         return attn_weights
 
-
-if __name__ == "__main__":
-    torch.manual_seed(42)
-
-    # Define test parameters
-    embed_dim = 768
-    num_heads = 12
-    seq_len = 10
-    batch_size = 1
-
-    # Initialize MultiheadAttention
-    attention = MultiheadAttention(
-        embed_dim=embed_dim,
-        num_heads=num_heads,
-        dropout=0.1,
-        self_attention=False,
-    )
-
-    # Create dummy inputs
-    query = torch.randn(seq_len, batch_size, embed_dim)
-    key = torch.randn(seq_len, batch_size, embed_dim)
-    value = torch.randn(seq_len, batch_size, embed_dim)
-    key_padding_mask = torch.zeros(
-        batch_size, seq_len, dtype=torch.bool)
-
-    # Perform forward pass with need_head_weights=True
-    output, attn_weights = attention(
-        query=query,
-        key=key,
-        value=value,
-        key_padding_mask=key_padding_mask,
-    )
-    print(output)
-    print(output.size())
